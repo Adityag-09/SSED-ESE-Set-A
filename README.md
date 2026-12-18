@@ -194,3 +194,100 @@ curl -s http://127.0.0.1:8088/api/books
 curl -s -X POST http://127.0.0.1:8088/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
 curl -s http://127.0.0.1:8088/metrics | head -n 30
 ```
+
+## Assignment Deliverables and Evidence
+
+### Q1 Deliverables Checklist (Docker & Kubernetes)
+
+- [x] Frontend multi-stage Dockerfile: [frontend/Dockerfile](frontend/Dockerfile)
+- [x] Backend production Dockerfile: [backend/Dockerfile](backend/Dockerfile)
+- [x] Docker Hub Frontend Image: [`adityaaadocker11/bookstore-frontend:latest`](https://hub.docker.com/r/adityaaadocker11/bookstore-frontend)
+- [x] Docker Hub Backend Image: [`adityaaadocker11/bookstore-backend:latest`](https://hub.docker.com/r/adityaaadocker11/bookstore-backend)
+- [x] Registry links file: [evidence/docker-registry-links.txt](evidence/docker-registry-links.txt)
+- [x] Namespace (`bookstore`): [k8s/00-namespace.yaml](k8s/00-namespace.yaml)
+- [x] ConfigMap (`bookstore-config`): [k8s/01-configmap.yaml](k8s/01-configmap.yaml)
+- [x] Secret (`bookstore-secret`): [k8s/02-secret.yaml](k8s/02-secret.yaml)
+- [x] PostgreSQL PVC (`postgres-pvc`): [k8s/03-database-pvc.yaml](k8s/03-database-pvc.yaml)
+- [x] PostgreSQL Deployment & Service: [k8s/04-database.yaml](k8s/04-database.yaml)
+- [x] Backend Deployment & ClusterIP Service: [k8s/05-backend.yaml](k8s/05-backend.yaml)
+- [x] Frontend Deployment & NodePort Service (`30080`): [k8s/06-frontend.yaml](k8s/06-frontend.yaml)
+- [x] Application URLs file: [evidence/application-urls.txt](evidence/application-urls.txt)
+
+### Q2 Deliverables Checklist (Prometheus, Grafana & Alerting)
+
+- [x] Backend `/metrics` instrumentation (`prom-client`): [backend/src/server.js](backend/src/server.js)
+- [x] Prometheus scrape configuration & Kubernetes manifest: [prometheus/prometheus.yml](prometheus/prometheus.yml), [prometheus/prometheus-k8s.yaml](prometheus/prometheus-k8s.yaml)
+- [x] PromQL queries & explanations: [evidence/promql-queries.md](evidence/promql-queries.md)
+- [x] Grafana Kubernetes deployment & datasource provisioning: [grafana/grafana-k8s.yaml](grafana/grafana-k8s.yaml)
+- [x] Grafana Dashboard JSON (`Online Bookstore Monitoring`): [grafana/online-bookstore-dashboard.json](grafana/online-bookstore-dashboard.json)
+- [x] Grafana Alert Rule (`BookstoreHighHTTP5xxErrorRate`): [grafana/alert-rule.json](grafana/alert-rule.json)
+
+### Service URLs & Endpoints
+
+- **Application URL:** `http://<minikube-ip>:30080` (port-forward: `http://127.0.0.1:8088`)
+- **Backend Health URL:** `http://127.0.0.1:8088/health` (in-cluster: `http://backend.bookstore.svc.cluster.local:3000/health`)
+- **Prometheus URL:** `http://<minikube-ip>:30090` (port-forward: `http://127.0.0.1:9090`)
+- **Grafana URL:** `http://<minikube-ip>:30300` (port-forward: `http://127.0.0.1:3000`)
+
+### PromQL Queries
+
+1. `sum(rate(http_requests_total[5m]))`
+2. `sum by (status_code) (http_requests_total)`
+3. `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`
+
+### Evidence Directory Structure
+
+```text
+evidence/
+├── Q1_Docker/
+│   ├── Q1_01_Docker_Images.png
+│   ├── Q1_02_DockerHub_Frontend.png
+│   └── Q1_03_DockerHub_Backend.png
+├── Q1_Kubernetes/
+│   ├── Q1_04_Kubernetes_Namespace.png
+│   ├── Q1_05_Kubernetes_Pods.png
+│   ├── Q1_06_Kubernetes_Services.png
+│   ├── Q1_07_ConfigMap_Secret.png
+│   ├── Q1_08_PostgreSQL_PVC.png
+│   └── Q1_09_Ingress_NodePort.png
+├── Q1_Application/
+│   ├── Q1_10_Application_Homepage.png
+│   ├── Q1_11_Book_Catalogue.png
+│   ├── Q1_13_Successful_Demo_Order.png
+│   └── Q1_14_Order_Persistence.png
+├── Q2_Prometheus/
+│   ├── Q2_01_Backend_Health.png
+│   ├── Q2_02_Backend_Metrics.png
+│   ├── Q2_03_Prometheus_Target_UP.png
+│   ├── Q2_04_PromQL_HTTP_Request_Rate.png
+│   ├── Q2_05_PromQL_Status_Codes.png
+│   └── Q2_06_PromQL_Container_CPU.png
+├── Q2_Grafana/
+│   ├── Q2_07_Grafana_Datasource.png
+│   ├── Q2_08_Grafana_Full_Dashboard.png
+│   ├── Q2_09_Grafana_Request_Rate_Panel.png
+│   ├── Q2_10_Grafana_Status_Codes_Panel.png
+│   ├── Q2_11_Grafana_CPU_Panel.png
+│   └── Q2_12_Grafana_Pod_Availability_Panel.png
+├── Q2_Alerting/
+│   ├── Q2_13_Grafana_Alert_Rule.png
+│   └── Q2_14_Grafana_Alert_Evaluation.png
+├── command-outputs/
+│   ├── q1-kubernetes-verification.txt
+│   └── q2-metrics-verification.txt
+├── application-urls.txt
+├── docker-registry-links.txt
+├── promql-queries.md
+├── deployment-verification.txt
+├── api-and-metrics-verification.txt
+├── prometheus-and-grafana-verification.txt
+└── grafana-alert-firing.json
+```
+
+### Steps to Reproduce the Complete Setup
+
+1. Build and push `adityaaadocker11/bookstore-backend:latest` and `adityaaadocker11/bookstore-frontend:latest` (Section 5).
+2. Apply `k8s/00-namespace.yaml` through `k8s/06-frontend.yaml` and wait for `postgres`, `backend`, and `frontend` rollouts (Section 7).
+3. Apply `prometheus/prometheus-k8s.yaml` and `grafana/grafana-k8s.yaml`.
+4. Port-forward `frontend` (`8088:80`), `prometheus` (`9090:9090`), and `grafana` (`3000:3000`).
+5. Import `grafana/online-bookstore-dashboard.json` and configure `BookstoreHighHTTP5xxErrorRate` (`grafana/alert-rule.json`).

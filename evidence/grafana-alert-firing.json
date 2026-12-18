@@ -7,7 +7,7 @@
                                     "file":  "Bookstore Alerts",
                                     "rules":  [
                                                   {
-                                                      "state":  "firing",
+                                                      "state":  "inactive",
                                                       "name":  "BookstoreHighHTTP5xxErrorRate",
                                                       "query":  "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100) and (sum(rate(http_requests_total[5m])) \u003e 0.05)",
                                                       "duration":  120,
@@ -15,7 +15,6 @@
                                                                           "description":  "HTTP 5xx error rate exceeded 5% for 2 consecutive minutes (minimum traffic \u003e 0.05 req/s).",
                                                                           "summary":  "High HTTP 5xx error rate detected on Online Bookstore backend"
                                                                       },
-                                                      "activeAt":  "2026-12-18T04:48:10Z",
                                                       "alerts":  [
                                                                      {
                                                                          "labels":  {
@@ -28,16 +27,16 @@
                                                                                              "description":  "HTTP 5xx error rate exceeded 5% for 2 consecutive minutes (minimum traffic \u003e 0.05 req/s).",
                                                                                              "summary":  "High HTTP 5xx error rate detected on Online Bookstore backend"
                                                                                          },
-                                                                         "state":  "Alerting",
-                                                                         "activeAt":  "2026-12-18T04:48:10Z",
-                                                                         "value":  "1e+00"
+                                                                         "state":  "Normal",
+                                                                         "activeAt":  "2026-12-18T06:02:10Z",
+                                                                         "value":  ""
                                                                      }
                                                                  ],
                                                       "totals":  {
-                                                                     "alerting":  1
+                                                                     "normal":  1
                                                                  },
                                                       "totalsFiltered":  {
-                                                                             "alerting":  1
+                                                                             "normal":  1
                                                                          },
                                                       "labels":  {
                                                                      "service":  "bookstore-backend",
@@ -45,20 +44,20 @@
                                                                  },
                                                       "health":  "ok",
                                                       "type":  "alerting",
-                                                      "lastEvaluation":  "2026-12-18T04:48:10Z",
-                                                      "evaluationTime":  0.006657762
+                                                      "lastEvaluation":  "2026-12-18T06:03:10Z",
+                                                      "evaluationTime":  0.00854605
                                                   }
                                               ],
                                     "totals":  {
-                                                   "firing":  1
+                                                   "inactive":  1
                                                },
                                     "interval":  30,
-                                    "lastEvaluation":  "2026-12-18T04:48:10Z",
-                                    "evaluationTime":  0.006657762
+                                    "lastEvaluation":  "2026-12-18T06:03:10Z",
+                                    "evaluationTime":  0.00854605
                                 }
                             ],
                  "totals":  {
-                                "firing":  1
+                                "inactive":  1
                             }
              }
 }
